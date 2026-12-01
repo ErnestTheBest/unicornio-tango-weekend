@@ -5,6 +5,7 @@ const root = new URL("../", import.meta.url);
 const domain = "https://tangounicornio.lv/";
 const brand = "TangoUnicornio";
 const february = "events/tango-weekend-february-2027/";
+const februaryFacebookUrl = "https://www.facebook.com/events/991041200744407/";
 const pastEvent = "archive/unicornio-tango-weekend-2026/";
 const poster = "assets/tango-weekend-february-2027";
 
@@ -25,6 +26,7 @@ const languages = {
     eventDescription: "Elena Sergienko and Sergiy Podbolotnyy together in Latvia for the first time.",
     posterAlt: "Tango Weekend poster featuring Elena Sergienko and Sergiy Podbolotnyy",
     details: "Event details",
+    facebookEvent: "View event on Facebook",
     eventUpdate: "Venue, programme and registration details will be shared here.",
     saveDate: "Save the date",
     octoberTitle: "October Tango Weekend",
@@ -53,6 +55,7 @@ const languages = {
     eventDescription: "Elena Sergienko un Sergiy Podbolotnyy pirmo reizi kopā Latvijā.",
     posterAlt: "Tango Weekend afiša. Elena Sergienko un Sergiy Podbolotnyy.",
     details: "Par pasākumu",
+    facebookEvent: "Atvērt pasākumu Facebook",
     eventUpdate: "Šeit publicēsim informāciju par norises vietu, programmu un reģistrāciju.",
     saveDate: "Atzīmē kalendārā",
     octoberTitle: "Tango nedēļas nogale oktobrī",
@@ -81,6 +84,7 @@ const languages = {
     eventDescription: "Елена Сергиенко и Сергей Подболотный впервые вместе в Латвии.",
     posterAlt: "Афиша Tango Weekend с Еленой Сергиенко и Сергеем Подболотным",
     details: "О событии",
+    facebookEvent: "Открыть событие в Facebook",
     eventUpdate: "Здесь появится информация о месте проведения, программе и регистрации.",
     saveDate: "Сохраните дату",
     octoberTitle: "Танго-уикенд в октябре",
@@ -242,6 +246,7 @@ function mainContent(page, content, link, asset) {
         <h1>Tango Weekend</h1>
         <p class="subtitle">${escapeHtml(content.artistSubtitle)}</p>
         <p class="event-description">${content.firstTime}</p>
+        <a class="button" href="${februaryFacebookUrl}">${content.facebookEvent}</a>
       </div>
       ${posterImage(content, asset, "(max-width: 1320px) calc(100vw - 32px), 1220px")}
       <p class="event-update">${content.eventUpdate}</p>
