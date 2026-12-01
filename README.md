@@ -1,6 +1,6 @@
-# Tango Unicorn
+# TangoUnicornio
 
-The English-language site for Tango Unicorn's upcoming events, published at https://tangounicornio.lv/ with GitHub Pages.
+The Latvian, English, and Russian site for TangoUnicornio events. GitHub Pages serves https://tangounicornio.lv/. The homepage opens in Latvian.
 
 ## Stack
 
@@ -9,7 +9,7 @@ The English-language site for Tango Unicorn's upcoming events, published at http
 - Vanilla JavaScript
 - GitHub Pages
 
-There are no dependencies or build tools.
+The site serves plain HTML without dependencies or a build step on the host.
 
 ## Local preview
 
@@ -39,6 +39,6 @@ Open `http://<PI_IP>:8080/` on that other computer. Do not launch a browser on t
 
 ## Update the site
 
-Update dates and announcements on `index.html`. The February 2027 event page is at `events/tango-weekend-february-2027/index.html`. When updating event details, keep the visible copy, page metadata, and structured data in sync. Add new public detail pages to `sitemap.xml`.
+Update the upcoming events, translations, or archive list in `scripts/generate-pages.mjs`, then run `node scripts/generate-pages.mjs` to refresh the static pages and sitemap. Review locally and obtain explicit approval before publishing.
 
-The October 2026 event lives under `archive/unicornio-tango-weekend-2026/`. The former `/en/`, `/lv/` and `/ru/` URLs redirect visitors to their archived versions. Keep archive pages crawlable so search engines can read their `noindex` directives, and keep their URLs out of the sitemap.
+The archive list starts at `/archive/`. The October 2026 event lives under `archive/unicornio-tango-weekend-2026/`. The former `/en/`, `/lv/` and `/ru/` URLs redirect visitors to their archived versions. Keep archive pages crawlable so search engines can read their `noindex` directives, and keep their URLs out of the sitemap.
