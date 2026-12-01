@@ -94,6 +94,6 @@ server.on("error", (error) => {
   process.exitCode = 1;
 });
 server.listen(port, values.host, () => {
-  console.log(`Preview: http://${values.host}:${port}/ru/`);
+  console.log(`Preview: http://${values.host}:${port}/`);
   console.log("Press Ctrl+C to stop. Refresh the browser after editing files.");
 });

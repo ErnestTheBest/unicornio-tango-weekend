@@ -1,6 +1,6 @@
-# Unicornio Tango Weekend
+# Tango Unicorn
 
-A lightweight, multilingual event landing page for October 23–25, 2026 in Riga.
+The English-language site for Tango Unicorn's upcoming events, published at https://tangounicornio.lv/ with GitHub Pages.
 
 ## Stack
 
@@ -9,7 +9,7 @@ A lightweight, multilingual event landing page for October 23–25, 2026 in Riga
 - Vanilla JavaScript
 - GitHub Pages
 
-There are no dependencies or build tools. Each language is published as a static page at `/lv/`, `/ru/` and `/en/`.
+There are no dependencies or build tools.
 
 ## Local preview
 
@@ -27,7 +27,7 @@ With Node.js 18.3 or later available on `PATH`, you can also run:
 node scripts/serve.mjs
 ```
 
-Open `http://localhost:8080/ru/` in your browser. The English and Latvian pages are at `/en/` and `/lv/`. Refresh the browser after editing files; stop the server with `Ctrl+C`.
+Open `http://localhost:8080/` in your browser. Refresh the browser after editing files and stop the server with `Ctrl+C`.
 
 If the server runs on a Raspberry Pi, allow access from another computer on the same network:
 
@@ -35,16 +35,10 @@ If the server runs on a Raspberry Pi, allow access from another computer on the 
 node scripts/serve.mjs --host 0.0.0.0
 ```
 
-Open `http://<PI_IP>:8080/ru/` on that other computer. Do not launch a browser on the Pi. Use `--port 8081` if port 8080 is already in use.
+Open `http://<PI_IP>:8080/` on that other computer. Do not launch a browser on the Pi. Use `--port 8081` if port 8080 is already in use.
 
 ## Update the site
 
-Content and translations are stored in `script.js`. After editing them, regenerate the static HTML pages:
+Update dates and announcements on `index.html`. The February 2027 event page is at `events/tango-weekend-february-2027/index.html`. When updating event details, keep the visible copy, page metadata, and structured data in sync. Add new public detail pages to `sitemap.xml`.
 
-```sh
-node scripts/generate-pages.mjs
-```
-
-The generated pages are committed to the repository and served directly by GitHub Pages. `runtime.js` controls the back-to-top button and a decorative unicorn that runs right when scrolling down and turns to run left when scrolling up. The animation stops when scrolling stops and is disabled with the system's reduced-motion setting. Its SVG is stored in `assets/unicorn-runner.svg` and included in all language pages by the generator.
-
-The venue name, street address and map links are configured in `scripts/generate-pages.mjs`. Venue labels and city/country translations are in `script.js`; the venue photograph is `assets/padejosim-venue.webp`. The photo and embedded Google map load lazily.
+The October 2026 event lives under `archive/unicornio-tango-weekend-2026/`. The former `/en/`, `/lv/` and `/ru/` URLs redirect visitors to their archived versions. Keep archive pages crawlable so search engines can read their `noindex` directives, and keep their URLs out of the sitemap.
