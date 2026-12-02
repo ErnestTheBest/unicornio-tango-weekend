@@ -210,7 +210,6 @@ button,
 
 .hero h1,
 .section-heading h2,
-.pricing-header h3,
 .maestros-card h3,
 .registration-card h3 {
   margin: 0;
@@ -503,94 +502,6 @@ button,
 
 .event-item.milonga .event-copy p {
   color: rgba(255, 245, 228, 0.61);
-}
-
-.pricing-header {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 40px;
-  margin-top: 100px;
-}
-
-.pricing-header h3 {
-  font-size: clamp(2.5rem, 5vw, 4.5rem);
-}
-
-.notice {
-  margin: 0 0 6px;
-  padding: 8px 14px;
-  border: 1px solid var(--line-light);
-  border-radius: 100px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.pricing-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  margin-top: 34px;
-}
-
-.price-card {
-  min-height: 300px;
-  padding: clamp(24px, 3vw, 38px);
-  border: 1px solid var(--line-light);
-  border-radius: 18px;
-  background: rgba(255, 255, 255, 0.27);
-}
-
-.price-card:first-child {
-  background: #ead8bd;
-}
-
-.price-card:last-child {
-  background: var(--ink-soft);
-  color: var(--paper);
-}
-
-.price-period {
-  display: block;
-  min-height: 45px;
-  font-size: 0.7rem;
-  font-weight: 850;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-}
-
-.price-card p {
-  min-height: 80px;
-  margin: 14px 0 24px;
-  color: rgba(20, 16, 14, 0.58);
-  font-size: 0.86rem;
-}
-
-.price-card:last-child p {
-  color: rgba(255, 245, 228, 0.58);
-}
-
-.price-row {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 15px;
-  padding: 12px 0;
-  border-top: 1px solid currentColor;
-}
-
-.price-row span {
-  font-size: 0.75rem;
-  font-weight: 700;
-}
-
-.price-row strong {
-  font-family: var(--display);
-  font-size: 1.6rem;
-  font-weight: 500;
-  white-space: nowrap;
 }
 
 .artists-section {
@@ -1170,18 +1081,6 @@ button,
   .day-header {
     min-height: 72px;
   }
-
-  .pricing-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .price-card {
-    min-height: 0;
-  }
-
-  .price-card p {
-    min-height: 0;
-  }
 }
 
 @media (max-width: 620px) {
@@ -1246,18 +1145,9 @@ button,
     padding: 82px 0;
   }
 
-  .pricing-header,
   .footer-inner {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .pricing-header {
-    display: flex;
-  }
-
-  .notice {
-    border-radius: 12px;
   }
 
   .maestros-card,
