@@ -52,15 +52,20 @@ export const februaryEvent = {
   "prices": [
     {
       "full": 150,
-      "single": 30
+      "single": 30,
+      "until": "2027-01-17"
     },
     {
       "full": 180,
-      "single": 35
+      "single": 35,
+      "from": "2027-01-18",
+      "until": "2027-02-07"
     },
     {
       "full": 210,
-      "single": 39
+      "single": 39,
+      "from": "2027-02-08",
+      "until": "2027-02-14"
     }
   ],
   "videos": [
@@ -133,9 +138,10 @@ export const februaryEvent = {
       "fullPassFrom": "Visas nodarbības no {price}",
       "viewPrices": "Cenas",
       "bookingTitle": "Pieteikšanās un norises vieta",
-      "bookingHeading": "Jautājumi par pieteikšanos",
-      "bookingAction": "Par pieteikšanos — Facebook",
-      "bookingNote": "Par reģistrāciju un pieteikšanos sazinieties ar organizatoriem Facebook pasākumā."
+      "bookingHeading": "Reģistrācija",
+      "registrationAction": "Reģistrēties",
+      "bookingAction": "Jautājumi — Facebook",
+      "bookingNote": "Lai pieteiktos, aizpildiet reģistrācijas anketu. Ja ir jautājumi, sazinieties ar organizatoriem Facebook pasākumā."
     },
     "en": {
       "aboutTitle": "About the weekend",
@@ -201,9 +207,10 @@ export const februaryEvent = {
       "fullPassFrom": "Full pass from {price}",
       "viewPrices": "Prices",
       "bookingTitle": "Booking & venue",
-      "bookingHeading": "Registration enquiries",
-      "bookingAction": "Booking enquiries on Facebook",
-      "bookingNote": "For registration and booking enquiries, contact the organisers through the Facebook event."
+      "bookingHeading": "Registration",
+      "registrationAction": "Register",
+      "bookingAction": "Questions on Facebook",
+      "bookingNote": "Complete the registration form to sign up. For questions, contact the organisers through the Facebook event."
     },
     "ru": {
       "aboutTitle": "Об уикенде",
@@ -269,9 +276,10 @@ export const februaryEvent = {
       "fullPassFrom": "Все уроки от {price}",
       "viewPrices": "Цены",
       "bookingTitle": "Запись и место проведения",
-      "bookingHeading": "Вопросы о записи",
-      "bookingAction": "О записи — в Facebook",
-      "bookingNote": "По вопросам регистрации и записи свяжитесь с организаторами через событие в Facebook."
+      "bookingHeading": "Регистрация",
+      "registrationAction": "Зарегистрироваться",
+      "bookingAction": "Вопросы — в Facebook",
+      "bookingNote": "Для записи заполните регистрационную форму. Если есть вопросы, свяжитесь с организаторами через событие в Facebook."
     }
   }
 };

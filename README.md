@@ -43,4 +43,6 @@ Update the upcoming events, translations, or archive list in `scripts/generate-p
 
 The February 2027 event description, workshop translations, schedule, video links, and prices live in `scripts/february-event.mjs`. Workshop times and prices are shared across all three languages. After editing this file, run the same page generator.
 
+The generator also maintains localized search and sharing metadata, canonical URLs, language alternates, breadcrumbs, and JSON-LD event offers. Keep the price validity dates consistent with the displayed deadlines. The confirmed venue name and address will be needed to complete the event markup for Google's event rich results; the current markup only specifies Latvia. The sitemap includes the current home and event pages in all three languages.
+
 The archive list starts at `/archive/`. The October 2026 event lives under `archive/unicornio-tango-weekend-2026/`. The former `/en/`, `/lv/` and `/ru/` URLs redirect visitors to their archived versions. Keep archive pages crawlable so search engines can read their `noindex` directives, and keep their URLs out of the sitemap.

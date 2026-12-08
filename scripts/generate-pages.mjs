@@ -7,6 +7,7 @@ const domain = "https://tangounicornio.lv/";
 const brand = "TangoUnicornio";
 const february = "events/tango-weekend-february-2027/";
 const februaryFacebookUrl = "https://www.facebook.com/events/991041200744407/";
+const februaryRegistrationUrl = "https://docs.google.com/forms/d/e/1FAIpQLSfnIVkJRoArf9EmPxaeU98btBRHIPdmX6wacltV9W-2t3MSZw/viewform";
 const pastEvent = "archive/unicornio-tango-weekend-2026/";
 const poster = "assets/tango-weekend-february-2027";
 const unicornSvg = (await readFile(new URL(`${pastEvent}assets/unicorn-runner.svg`, root), "utf8")).trim();
@@ -26,10 +27,13 @@ const languages = {
     artistSubtitle: "Elena Sergienko & Sergiy Podbolotnyy",
     firstTime: "Together in Latvia for the first time.",
     eventDescription: "Elena Sergienko and Sergiy Podbolotnyy together in Latvia for the first time.",
+    eventTitle: "Tango Weekend 2027: Elena Sergienko & Sergiy Podbolotnyy",
+    eventMetaDescription: "Tango Weekend in Latvia, February 12–14, 2027, with Elena Sergienko and Sergiy Podbolotnyy. Six workshops, milonga with show, and registration.",
+    breadcrumbs: "Breadcrumb navigation",
     posterAlt: "Tango Weekend poster featuring Elena Sergienko and Sergiy Podbolotnyy",
     details: "Event details",
     facebookEvent: "View event on Facebook",
-    viewProgramme: "View programme",
+    viewProgramme: "Programme",
     backToTop: "Back to top",
     saveDate: "Save the date",
     octoberTitle: "October Tango Weekend",
@@ -56,10 +60,13 @@ const languages = {
     artistSubtitle: "Jeļena Sergienko un Sergejs Podbolotnijs",
     firstTime: "Pirmo reizi kopā Latvijā.",
     eventDescription: "Jeļena Sergienko un Sergejs Podbolotnijs pirmo reizi kopā Latvijā.",
+    eventTitle: "Tango Weekend 2027: Jeļena Sergienko un Sergejs Podbolotnijs",
+    eventMetaDescription: "Tango Weekend Latvijā, 2027. gada 12.–14. februārī, ar Jeļenu Sergienko un Sergeju Podbolotniju. Sešas nodarbības, milonga ar šovu un reģistrācija.",
+    breadcrumbs: "Lapas atrašanās vieta",
     posterAlt: "Tango Weekend afiša. Jeļena Sergienko un Sergejs Podbolotnijs.",
     details: "Par pasākumu",
     facebookEvent: "Atvērt pasākumu Facebook",
-    viewProgramme: "Skatīt programmu",
+    viewProgramme: "Programma",
     backToTop: "Uz augšu",
     saveDate: "Atzīmē kalendārā",
     octoberTitle: "Tango nedēļas nogale oktobrī",
@@ -86,10 +93,13 @@ const languages = {
     artistSubtitle: "Елена Сергиенко и Сергей Подболотный",
     firstTime: "Впервые вместе в Латвии.",
     eventDescription: "Елена Сергиенко и Сергей Подболотный впервые вместе в Латвии.",
+    eventTitle: "Танго-уикенд 2027: Елена Сергиенко и Сергей Подболотный",
+    eventMetaDescription: "Танго-уикенд в Латвии 12–14 февраля 2027 с Еленой Сергиенко и Сергеем Подболотным. Шесть уроков, милонга с шоу и регистрация.",
+    breadcrumbs: "Навигационная цепочка",
     posterAlt: "Афиша Tango Weekend с Еленой Сергиенко и Сергеем Подболотным",
     details: "О событии",
     facebookEvent: "Открыть событие в Facebook",
-    viewProgramme: "Смотреть программу",
+    viewProgramme: "Программа",
     backToTop: "Наверх",
     saveDate: "Сохраните дату",
     octoberTitle: "Танго-уикенд в октябре",
@@ -106,6 +116,7 @@ const languages = {
 
 const defaultLanguage = "lv";
 const languageNames = { lv: "Latviešu", en: "English", ru: "Русский" };
+const locales = { lv: "lv_LV", en: "en_GB", ru: "ru_RU" };
 
 function route(page, language) {
   const suffix = language === "en" ? "" : `${language}/`;
@@ -126,24 +137,53 @@ function dateRange(start, end, [first, last]) {
 }
 
 function pageData(page, content, url, language) {
-  if (page === "home") {
-    return {
-      title: `${brand} | ${content.homeTitle}`,
-      description: content.homeDescription,
-      schema: { "@context": "https://schema.org", "@type": "WebSite", name: brand, url, inLanguage: language },
-    };
+  if (page === "archive") {
+    return { title: `${content.archive} | ${brand}`, description: content.archiveDescription };
   }
 
+  const title = page === "event" ? `${content.eventTitle} | ${brand}` : `${brand} | ${content.homeTitle}`;
+  const description = page === "event" ? content.eventMetaDescription : content.homeDescription;
+  const organizationId = `${domain}#organization`;
+  const websiteId = `${domain}#website`;
+  const webpageId = `${url}#webpage`;
+  const webpage = {
+    "@type": page === "home" ? "CollectionPage" : "WebPage",
+    "@id": webpageId,
+    name: title,
+    description,
+    url,
+    inLanguage: language,
+    isPartOf: { "@id": websiteId },
+    primaryImageOfPage: { "@type": "ImageObject", url: `${domain}${poster}.jpg`, width: 1734, height: 907 },
+  };
+  const graph = [
+    { "@type": "Organization", "@id": organizationId, name: brand, url: domain },
+    {
+      "@type": "WebSite", "@id": websiteId, name: brand, url: domain,
+      inLanguage: Object.keys(languageNames), publisher: { "@id": organizationId },
+    },
+    webpage,
+  ];
   if (page === "event") {
-    return {
-      title: `Tango Weekend · ${content.februaryDate.join("–")} | ${brand}`,
-      description: content.eventDescription,
-      schema: {
-        "@context": "https://schema.org",
+    const details = februaryEvent.translations[language];
+    const eventId = `${domain}${february}#event`;
+    webpage.mainEntity = { "@id": eventId };
+    webpage.breadcrumb = { "@id": `${url}#breadcrumb` };
+    graph.push(
+      {
+        "@type": "BreadcrumbList", "@id": `${url}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: content.upcoming, item: domain + route("home", language) },
+          { "@type": "ListItem", position: 2, name: "Tango Weekend", item: url },
+        ],
+      },
+      {
         "@type": "DanceEvent",
+        "@id": eventId,
         name: "Tango Weekend",
-        description: content.eventDescription,
+        description,
         url,
+        mainEntityOfPage: { "@id": webpageId },
         inLanguage: language,
         image: `${domain}${poster}.jpg`,
         startDate: "2027-02-12",
@@ -155,12 +195,21 @@ function pageData(page, content, url, language) {
           { "@type": "Person", name: "Elena Sergienko" },
           { "@type": "Person", name: "Sergiy Podbolotnyy" },
         ],
-        organizer: { "@type": "Organization", name: brand, url: domain },
+        organizer: { "@id": organizationId },
+        sameAs: februaryFacebookUrl,
+        offers: februaryEvent.prices.flatMap((price, index) => [["full", details.fullPass], ["single", details.singleClass]].map(([type, label]) => ({
+          "@type": "Offer",
+          name: `${details.priceNames[index]} — ${label}`,
+          url: februaryRegistrationUrl,
+          price: price[type],
+          priceCurrency: "EUR",
+          priceValidUntil: price.until,
+          ...(price.from ? { validFrom: price.from } : {}),
+        }))),
       },
-    };
+    );
   }
-
-  return { title: `${content.archive} | ${brand}`, description: content.archiveDescription };
+  return { title, description, schema: { "@context": "https://schema.org", "@graph": graph } };
 }
 
 function alternateLinks(page) {
@@ -266,7 +315,10 @@ ${februaryEvent.prices.map((price) => `                <td>${currency.format(pri
         <p class="event-prose">${escapeHtml(details.venue)}</p>
         <h3>${escapeHtml(details.bookingHeading)}</h3>
         <p class="event-prose">${escapeHtml(details.bookingNote)}</p>
-        <a class="button" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+        <div class="event-actions">
+          <a class="button" href="${februaryRegistrationUrl}">${escapeHtml(details.registrationAction)}</a>
+          <a class="button button-secondary" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+        </div>
       </section>
 
       <section class="event-section" aria-labelledby="about-title">
@@ -303,7 +355,8 @@ ${priceCards}
         </div>
         <p class="event-prose event-follow-up">${escapeHtml(details.bookingNote)}</p>
         <div class="event-actions">
-          <a class="button" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+          <a class="button" href="${februaryRegistrationUrl}">${escapeHtml(details.registrationAction)}</a>
+          <a class="button button-secondary" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
           <a class="button button-secondary" href="#top">${content.backToTop} <span aria-hidden="true">↑</span></a>
         </div>
       </section>`;
@@ -346,6 +399,12 @@ function mainContent(page, content, link, asset, language) {
     const workshopCount = februaryEvent.days.reduce((total, day) => total + day.workshops.length, 0);
     const startingPrice = Math.min(...februaryEvent.prices.map((price) => price.full));
     return `    <main class="frame event-page" id="main">
+      <nav class="event-breadcrumbs" aria-label="${escapeHtml(content.breadcrumbs)}">
+        <ol>
+          <li><a href="${link("home")}">${content.upcoming}</a></li>
+          <li><span aria-hidden="true">/</span><span aria-current="page">Tango Weekend</span></li>
+        </ol>
+      </nav>
       <div class="intro">
         <p class="label">${content.country} · ${dates}</p>
         <h1>Tango Weekend</h1>
@@ -358,7 +417,7 @@ function mainContent(page, content, link, asset, language) {
           <li><a href="#prices">${escapeHtml(details.fullPassFrom.replace("{price}", currency.format(startingPrice)))}</a></li>
         </ul>
         <div class="event-actions">
-          <a class="button" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+          <a class="button" href="${februaryRegistrationUrl}">${escapeHtml(details.registrationAction)}</a>
           <a class="button button-secondary" href="#programme">${content.viewProgramme} <span aria-hidden="true">↓</span></a>
           <a class="button button-secondary" href="#prices">${escapeHtml(details.viewPrices)} <span aria-hidden="true">↓</span></a>
         </div>
@@ -394,20 +453,33 @@ function renderPage(page, language, content) {
   const path = route(page, language);
   const url = domain + path;
   const asset = (file) => relative(path || ".", file);
-  const link = (target, code = language) => asset(`${route(target, code)}index.html`);
+  const link = (target, code = language) => {
+    const directory = relative(path || ".", route(target, code) || ".");
+    return directory ? `${directory}/` : "./";
+  };
   const { title, description, schema } = pageData(page, content, url, language);
   const seo = schema ? `    <link rel="canonical" href="${url}" />
 ${alternateLinks(page)}
+    <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${brand}" />
     <meta property="og:title" content="${escapeHtml(title)}" />
     <meta property="og:description" content="${escapeHtml(description)}" />
     <meta property="og:url" content="${url}" />
+    <meta property="og:locale" content="${locales[language]}" />
+${Object.entries(locales).filter(([code]) => code !== language).map(([, locale]) => `    <meta property="og:locale:alternate" content="${locale}" />`).join("\n")}
     <meta property="og:image" content="${domain}${poster}.jpg" />
-    <meta property="og:image:alt" content="${content.posterAlt}" />
+    <meta property="og:image:alt" content="${escapeHtml(content.posterAlt)}" />
+    <meta property="og:image:width" content="1734" />
+    <meta property="og:image:height" content="907" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="${escapeHtml(title)}" />
+    <meta name="twitter:description" content="${escapeHtml(description)}" />
+    <meta name="twitter:image" content="${domain}${poster}.jpg" />
+    <meta name="twitter:image:alt" content="${escapeHtml(content.posterAlt)}" />
     <script type="application/ld+json">
-${JSON.stringify(schema, null, 2).replace(/^/gm, "      ")}
+${JSON.stringify(schema, null, 2).replaceAll("<", "\\u003c").replace(/^/gm, "      ")}
     </script>` : '    <meta name="robots" content="noindex, noimageindex" />';
 
   return `<!doctype html>
