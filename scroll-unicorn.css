@@ -1,0 +1,135 @@
+/* Scrolling unicorn animation reused from the October 2026 event. */
+.scroll-unicorn {
+  position: fixed;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: max(12px, env(safe-area-inset-left));
+  z-index: 49;
+  height: 104px;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: opacity 160ms ease, visibility 160ms;
+}
+
+.scroll-unicorn.is-running {
+  opacity: 1;
+  visibility: visible;
+}
+
+.scroll-unicorn-racer {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  width: 128px;
+  max-width: 100%;
+}
+
+.scroll-unicorn svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.scroll-unicorn.is-reversed svg {
+  transform: scaleX(-1);
+}
+
+.unicorn-trail {
+  position: absolute;
+  right: calc(100% - 15px);
+  bottom: 32px;
+  width: 58px;
+  height: 4px;
+  border-radius: 100px;
+  background: linear-gradient(90deg, transparent, #b883ff, #ff6f91, #ffd98b, #47d9e9);
+  transform-origin: right center;
+  animation: unicorn-trail 440ms ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.scroll-unicorn.is-reversed .unicorn-trail {
+  right: auto;
+  left: calc(100% - 15px);
+  background: linear-gradient(90deg, #47d9e9, #ffd98b, #ff6f91, #b883ff, transparent);
+  transform-origin: left center;
+}
+
+.unicorn-gallop {
+  animation: unicorn-gallop 440ms ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.unicorn-leg {
+  transform-box: view-box;
+  animation: unicorn-stride 440ms ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.unicorn-leg--front-far,
+.unicorn-leg--rear-near {
+  animation-delay: -220ms;
+}
+
+.unicorn-leg--front-near {
+  transform-origin: 105px 67px;
+}
+
+.unicorn-leg--front-far {
+  transform-origin: 102px 67px;
+}
+
+.unicorn-leg--rear-near {
+  transform-origin: 44px 68px;
+}
+
+.unicorn-leg--rear-far {
+  transform-origin: 49px 68px;
+}
+
+.unicorn-tail {
+  transform-box: view-box;
+  transform-origin: 42px 58px;
+  animation: unicorn-tail 440ms ease-in-out infinite;
+  animation-play-state: paused;
+}
+
+.scroll-unicorn.is-running .unicorn-gallop,
+.scroll-unicorn.is-running .unicorn-leg,
+.scroll-unicorn.is-running .unicorn-tail,
+.scroll-unicorn.is-running .unicorn-trail {
+  animation-play-state: running;
+}
+
+@keyframes unicorn-gallop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes unicorn-stride {
+  0%, 100% { transform: rotate(-24deg); }
+  50% { transform: rotate(27deg); }
+}
+
+@keyframes unicorn-tail {
+  0%, 100% { transform: rotate(-7deg); }
+  50% { transform: rotate(9deg); }
+}
+
+@keyframes unicorn-trail {
+  0%, 100% { opacity: 0.35; transform: scaleX(0.7); }
+  50% { opacity: 0.8; transform: scaleX(1); }
+}
+
+@media (max-width: 760px) {
+  .scroll-unicorn { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.event-document { scroll-behavior: auto; }
+  .scroll-unicorn { display: none; transition: none; }
+  .scroll-unicorn * { animation: none !important; }
+}

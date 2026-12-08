@@ -41,4 +41,6 @@ Open `http://<PI_IP>:8080/` on that other computer. Do not launch a browser on t
 
 Update the upcoming events, translations, or archive list in `scripts/generate-pages.mjs`, then run `node scripts/generate-pages.mjs` to refresh the static pages and sitemap. Review locally and obtain explicit approval before publishing.
 
+The February 2027 event description, workshop translations, schedule, video links, and prices live in `scripts/february-event.mjs`. Workshop times and prices are shared across all three languages. After editing this file, run the same page generator.
+
 The archive list starts at `/archive/`. The October 2026 event lives under `archive/unicornio-tango-weekend-2026/`. The former `/en/`, `/lv/` and `/ru/` URLs redirect visitors to their archived versions. Keep archive pages crawlable so search engines can read their `noindex` directives, and keep their URLs out of the sitemap.

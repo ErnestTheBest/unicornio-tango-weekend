@@ -1,5 +1,6 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, relative } from "node:path/posix";
+import { februaryEvent } from "./february-event.mjs";
 
 const root = new URL("../", import.meta.url);
 const domain = "https://tangounicornio.lv/";
@@ -8,6 +9,7 @@ const february = "events/tango-weekend-february-2027/";
 const februaryFacebookUrl = "https://www.facebook.com/events/991041200744407/";
 const pastEvent = "archive/unicornio-tango-weekend-2026/";
 const poster = "assets/tango-weekend-february-2027";
+const unicornSvg = (await readFile(new URL(`${pastEvent}assets/unicorn-runner.svg`, root), "utf8")).trim();
 
 const languages = {
   en: {
@@ -27,7 +29,8 @@ const languages = {
     posterAlt: "Tango Weekend poster featuring Elena Sergienko and Sergiy Podbolotnyy",
     details: "Event details",
     facebookEvent: "View event on Facebook",
-    eventUpdate: "Venue, programme and registration details will be shared here.",
+    viewProgramme: "View programme",
+    backToTop: "Back to top",
     saveDate: "Save the date",
     octoberTitle: "October Tango Weekend",
     octoberDate: ["October 8", "10, 2027"],
@@ -50,13 +53,14 @@ const languages = {
     homeDescription: "TangoUnicornio 2027. gada pasākumi: Tango Weekend Latvijā no 12. līdz 14. februārim un tango nedēļas nogale no 8. līdz 10. oktobrim.",
     country: "Latvija",
     februaryDate: ["12.", "14. februāris, 2027"],
-    artistSubtitle: "Elena Sergienko un Sergiy Podbolotnyy",
+    artistSubtitle: "Jeļena Sergienko un Sergejs Podbolotnijs",
     firstTime: "Pirmo reizi kopā Latvijā.",
-    eventDescription: "Elena Sergienko un Sergiy Podbolotnyy pirmo reizi kopā Latvijā.",
-    posterAlt: "Tango Weekend afiša. Elena Sergienko un Sergiy Podbolotnyy.",
+    eventDescription: "Jeļena Sergienko un Sergejs Podbolotnijs pirmo reizi kopā Latvijā.",
+    posterAlt: "Tango Weekend afiša. Jeļena Sergienko un Sergejs Podbolotnijs.",
     details: "Par pasākumu",
     facebookEvent: "Atvērt pasākumu Facebook",
-    eventUpdate: "Šeit publicēsim informāciju par norises vietu, programmu un reģistrāciju.",
+    viewProgramme: "Skatīt programmu",
+    backToTop: "Uz augšu",
     saveDate: "Atzīmē kalendārā",
     octoberTitle: "Tango nedēļas nogale oktobrī",
     octoberDate: ["8.", "10. oktobris, 2027"],
@@ -85,7 +89,8 @@ const languages = {
     posterAlt: "Афиша Tango Weekend с Еленой Сергиенко и Сергеем Подболотным",
     details: "О событии",
     facebookEvent: "Открыть событие в Facebook",
-    eventUpdate: "Здесь появится информация о месте проведения, программе и регистрации.",
+    viewProgramme: "Смотреть программу",
+    backToTop: "Наверх",
     saveDate: "Сохраните дату",
     octoberTitle: "Танго-уикенд в октябре",
     octoberDate: ["8", "10 октября 2027"],
@@ -208,7 +213,103 @@ function posterImage(content, asset, sizes) {
         />`;
 }
 
-function mainContent(page, content, link, asset) {
+function eventDetails(language, content) {
+  const details = februaryEvent.translations[language];
+  const programme = februaryEvent.days.map((day, index) => {
+    const workshops = day.workshops.map(({ number, start, end }) => {
+      const workshop = details.workshops[number - 1];
+      return `              <li>
+                <details class="workshop-details">
+                  <summary>
+                    <span class="workshop-time"><time datetime="${day.date}T${start}">${start}</time>–<time datetime="${day.date}T${end}">${end}</time></span>
+                    <span class="workshop-title">${escapeHtml(workshop.title)}</span>
+                    <span class="workshop-toggle" aria-hidden="true"></span>
+                  </summary>
+                  <p>${escapeHtml(workshop.description)}</p>
+                </details>
+              </li>`;
+    }).join("\n");
+    const milonga = day.milonga ? `
+          <section class="milonga-note" aria-labelledby="milonga-title">
+            <h4 id="milonga-title">${escapeHtml(details.milongaTitle)}</h4>
+          </section>` : "";
+    return `        <div class="programme-day">
+          <h3><time datetime="${day.date}">${escapeHtml(details.dayNames[index])}</time></h3>
+          <div>
+            <ol class="workshop-list" start="${day.workshops[0].number}">
+${workshops}
+            </ol>
+          </div>${milonga}
+        </div>`;
+  }).join("\n");
+  const currency = new Intl.NumberFormat(language, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  const priceHeaders = februaryEvent.prices.map((_, index) => `                <th scope="col">${escapeHtml(details.priceNames[index])}<span class="price-dates">${escapeHtml(details.priceDates[index])}</span></th>`).join("\n");
+  const prices = [["full", details.fullPass], ["single", details.singleClass]].map(([type, label]) => `              <tr>
+                <th scope="row">${escapeHtml(label)}</th>
+${februaryEvent.prices.map((price) => `                <td>${currency.format(price[type])}</td>`).join("\n")}
+              </tr>`).join("\n");
+  const priceCards = februaryEvent.prices.map((price, index) => `          <article class="price-card" aria-labelledby="price-tier-${index}">
+            <h3 id="price-tier-${index}">${escapeHtml(details.priceNames[index])}</h3>
+            <p class="price-dates">${escapeHtml(details.priceDates[index])}</p>
+            <dl>
+              <dt>${escapeHtml(details.fullPass)}</dt>
+              <dd>${currency.format(price.full)}</dd>
+              <dt>${escapeHtml(details.singleClass)}</dt>
+              <dd>${currency.format(price.single)}</dd>
+            </dl>
+          </article>`).join("\n");
+  const videos = februaryEvent.videos.map((url, index) => `          <li><a href="${url}">${escapeHtml(details.videoLabels[index])} <span aria-hidden="true">↗</span></a></li>`).join("\n");
+
+  return `      <section class="event-section" id="booking" aria-labelledby="booking-title" tabindex="-1">
+        <h2 id="booking-title">${escapeHtml(details.bookingTitle)}</h2>
+        <h3>${escapeHtml(details.venueTitle)}</h3>
+        <p class="event-prose">${escapeHtml(details.venue)}</p>
+        <h3>${escapeHtml(details.bookingHeading)}</h3>
+        <p class="event-prose">${escapeHtml(details.bookingNote)}</p>
+        <a class="button" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+      </section>
+
+      <section class="event-section" aria-labelledby="about-title">
+        <h2 id="about-title">${escapeHtml(details.aboutTitle)}</h2>
+        <p class="event-prose">${escapeHtml(details.introduction)}</p>
+        <h3>${escapeHtml(details.videosTitle)}</h3>
+        <ul class="video-links">
+${videos}
+        </ul>
+      </section>
+
+      <section class="event-section" id="programme" aria-labelledby="programme-title" tabindex="-1">
+        <h2 id="programme-title">${escapeHtml(details.programmeTitle)}</h2>
+${programme}
+      </section>
+
+      <section class="event-section" id="prices" aria-labelledby="prices-title" tabindex="-1">
+        <h2 id="prices-title">${escapeHtml(details.pricingTitle)}</h2>
+        <div class="price-table-scroll" role="region" aria-labelledby="prices-title" tabindex="0">
+          <table class="price-table" aria-labelledby="prices-title">
+            <thead>
+              <tr>
+                <th scope="col">${escapeHtml(details.bookingPeriod)}</th>
+${priceHeaders}
+              </tr>
+            </thead>
+            <tbody>
+${prices}
+            </tbody>
+          </table>
+        </div>
+        <div class="price-cards">
+${priceCards}
+        </div>
+        <p class="event-prose event-follow-up">${escapeHtml(details.bookingNote)}</p>
+        <div class="event-actions">
+          <a class="button" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+          <a class="button button-secondary" href="#top">${content.backToTop} <span aria-hidden="true">↑</span></a>
+        </div>
+      </section>`;
+}
+
+function mainContent(page, content, link, asset, language) {
   const dates = dateRange("2027-02-12", "2027-02-14", content.februaryDate);
   if (page === "home") {
     return `    <main class="frame" id="main">
@@ -240,16 +341,30 @@ function mainContent(page, content, link, asset) {
   }
 
   if (page === "event") {
+    const details = februaryEvent.translations[language];
+    const currency = new Intl.NumberFormat(language, { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+    const workshopCount = februaryEvent.days.reduce((total, day) => total + day.workshops.length, 0);
+    const startingPrice = Math.min(...februaryEvent.prices.map((price) => price.full));
     return `    <main class="frame event-page" id="main">
       <div class="intro">
         <p class="label">${content.country} · ${dates}</p>
         <h1>Tango Weekend</h1>
         <p class="subtitle">${escapeHtml(content.artistSubtitle)}</p>
         <p class="event-description">${content.firstTime}</p>
-        <a class="button" href="${februaryFacebookUrl}">${content.facebookEvent}</a>
+        <ul class="event-facts" aria-label="${escapeHtml(details.quickFacts)}">
+          <li>${escapeHtml(details.workshopCount.replace("{count}", String(workshopCount)))}</li>
+          <li>${dates}</li>
+          <li>${escapeHtml(details.summaryVenue)}</li>
+          <li><a href="#prices">${escapeHtml(details.fullPassFrom.replace("{price}", currency.format(startingPrice)))}</a></li>
+        </ul>
+        <div class="event-actions">
+          <a class="button" href="${februaryFacebookUrl}">${escapeHtml(details.bookingAction)}</a>
+          <a class="button button-secondary" href="#programme">${content.viewProgramme} <span aria-hidden="true">↓</span></a>
+          <a class="button button-secondary" href="#prices">${escapeHtml(details.viewPrices)} <span aria-hidden="true">↓</span></a>
+        </div>
       </div>
       ${posterImage(content, asset, "(max-width: 1320px) calc(100vw - 32px), 1220px")}
-      <p class="event-update">${content.eventUpdate}</p>
+${eventDetails(language, content)}
     </main>`;
   }
 
@@ -297,7 +412,7 @@ ${JSON.stringify(schema, null, 2).replace(/^/gm, "      ")}
 
   return `<!doctype html>
 <!-- Generated by scripts/generate-pages.mjs. -->
-<html lang="${language}">
+<html lang="${language}"${page === "event" ? ' class="event-document"' : ""}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -306,12 +421,21 @@ ${JSON.stringify(schema, null, 2).replace(/^/gm, "      ")}
     <meta name="description" content="${escapeHtml(description)}" />
 ${seo}
     <link rel="icon" href="${asset("assets/favicon.svg")}" type="image/svg+xml" />
-    <link rel="stylesheet" href="${asset("styles.css")}" />
+    <link rel="stylesheet" href="${asset("styles.css")}" />${page === "event" ? `
+    <link rel="stylesheet" href="${asset("scroll-unicorn.css")}" />
+    <script src="${asset("scroll-unicorn.js")}" defer></script>` : ""}
   </head>
-  <body>
+  <body${page === "event" ? ' id="top" tabindex="-1"' : ""}>
 ${header(page, language, content, link, asset)}
 
-${mainContent(page, content, link, asset)}
+${mainContent(page, content, link, asset, language)}${page === "event" ? `
+
+    <div class="scroll-unicorn" aria-hidden="true">
+      <div class="scroll-unicorn-racer">
+        <span class="unicorn-trail"></span>
+        ${unicornSvg}
+      </div>
+    </div>` : ""}
   </body>
 </html>
 `;
